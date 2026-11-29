@@ -21,7 +21,7 @@ ui <- dashboardPage(skin='black',
             tabItem(tabName = "overview", overviewUI()),
             tabItem(tabName = "patients", h2("Patient Profile")),
             tabItem(tabName = "outcomes", outcomesUI()),
-            tabItem(tabName = "survival", h2("Survival Analysis")),
+            tabItem(tabName = "survival", survivalUI()),
             tabItem(tabName="about",aboutUI())
         )
     )

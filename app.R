@@ -4,6 +4,8 @@ library(ggplot2)
 library(dplyr)
 library(reactable)
 library(plotly)
+library(survival)
+library(tidyr)
 
 # 1. Load data preparation function
 source("R/data_preparation.R")
