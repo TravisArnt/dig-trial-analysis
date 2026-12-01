@@ -46,6 +46,7 @@ survivalUI <- function() {
             box(
                 title = "Key finding",
                 width = 12,
+                background = "light-blue",
                 textOutput("surv_key_finding")
                 )
             ),
@@ -70,6 +71,7 @@ survivalUI <- function() {
 
 survivalServer <- function(input,output,session, data) {
     
+    # Subgroups filter
     surv_data <- reactive ({
         switch(input$surv_subgroups,
                "all" = data,
@@ -94,6 +96,7 @@ survivalServer <- function(input,output,session, data) {
             mortality_upper = (1 - lower) * 100) 
     })
     
+    # Survival x Mortality risk plot
     output$surv_plot <- renderPlotly({
         
         df <- survivability()
@@ -113,7 +116,8 @@ survivalServer <- function(input,output,session, data) {
         p <- ggplot(df, aes(x = time, y = y, colour = TRTMT)) +
             geom_step() +
             labs(x = "Months since randomisation", y = y_lab, colour = "Treatment") +
-            theme_minimal()
+            scale_colour_manual(values = trt_colours) +
+            theme_dig()
         
         if (input$surv_ci) {
             p <- p + geom_ribbon(aes(ymin = y_lo, ymax = y_hi, fill = TRTMT),

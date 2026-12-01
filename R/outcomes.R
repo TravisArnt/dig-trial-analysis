@@ -131,8 +131,8 @@ outcomesServer <- function(input,output,session, data) {
                 x = NULL,
                 y = y_lab,
                 fill = "Treatment"
-            ) +
-            theme_minimal()
+            ) + scale_fill_manual(values = trt_colours) +
+            theme_dig()
         ggplotly(plot_sub)
     })
     
@@ -154,9 +154,10 @@ outcomesServer <- function(input,output,session, data) {
             geom_col() +
             labs(
                 x = NULL,
-                y = y_lab
-            ) +
-            theme_minimal()
+                y = y_lab,
+                fill = "Treatment"
+            ) + scale_fill_manual(values = trt_colours) +
+            theme_dig()
         ggplotly(plot_out)
     })
     
