@@ -21,8 +21,8 @@ source("R/outcomes.R")
 # Later:
 
 # source("R/patients.R")
-# source("R/outcomes.R")
-# source("R/survival.R")
+source("R/outcomes.R")
+source("R/survival.R")
 
 # 4. Load main UI and server
 ui <- source("ui.R", local = TRUE)$value

@@ -1,5 +1,4 @@
 
-
 outcomesUI <- function() {
     tagList(
         h2("Treatment Outcomes"),
