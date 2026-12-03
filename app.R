@@ -25,8 +25,8 @@ source("R/outcomes.R")
 source("R/survival.R")
 
 # 4. Load main UI and server
-ui <- source("ui.R", local = TRUE)$value
-server <- source("server.R", local = TRUE)$value
+ui <- source("dashboard_ui.R", local = TRUE)$value
+server <- source("dashboard_server.R", local = TRUE)$value
 
 # 5. Run Shiny app
 shinyApp(ui, server)
