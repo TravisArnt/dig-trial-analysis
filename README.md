@@ -1,11 +1,11 @@
-# DIG Trial Explorer
 
+# DIG Trial Explorer
 
 The application explores the DIG Trial dataset of 6,800 patients, focusing on patient characteristics, clinical outcomes and survival analysis.
 
 ## Live Application
 
-[View Shiny Dashboard](x)
+[View Shiny Dashboard](https://ca7nap-tint0htoo-arnt.shinyapps.io/dig-trial-explorer/)
 
 ## Dashboard Features
 
@@ -20,10 +20,11 @@ The application explores the DIG Trial dataset of 6,800 patients, focusing on pa
 ```text
 dig_trial_analysis/
 ├── app.R
-├── ui.R
-├── server.R
+├── dashboard_ui.R
+├── dashboard_server.R
 ├── README.md
 ├── .gitignore
+├── docs/
 ├── data/
 │   └── DIG.csv
 └── R/
@@ -62,7 +63,6 @@ shiny::runApp()
 
 This project was developed collaboratively using Git and GitHub through feature branches, incremental commits, pull requests and code reviews.
 
-
 ## References
 
 - DIG Trial dataset and codebook provided in the module.
@@ -71,3 +71,4 @@ This project was developed collaboratively using Git and GitHub through feature 
 - [Shiny Layouts](https://shiny.posit.co/r/layouts/)
 - [Shinydashboard Documentation](https://rstudio.github.io/shinydashboard/)
 - [AdminLTE Documentation](https://adminlte.io/themes/AdminLTE/documentation/)
+- [Shiny Hosting and Deployment](https://shiny.posit.co/r/deploy.html)
