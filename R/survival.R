@@ -1,6 +1,7 @@
 survivalUI <- function() {
     tagList(
         h2("Survival Analysis"),
+        p("Explore survival probabilities and cumulative mortality over time across treatment groups and patient subgroups"),
         
         # Filter dropdowns
         fluidRow(
@@ -83,7 +84,10 @@ survivalServer <- function(input,output,session, data) {
     
     # Survivability code from last assignment
     survivability <- reactive({
-        fit <- survfit(Surv(Month, DEATH == "Death") ~ TRTMT, data = surv_data()) 
+        fit <- survfit(
+            Surv(DEATHDAY / 30, DEATH == "Death") ~ TRTMT,
+            data = surv_data()
+        ) 
     
     summary(fit, times = 0:59, data.frame = TRUE) %>%
         select(time, n.risk, n.event, surv, strata, lower, upper) %>%

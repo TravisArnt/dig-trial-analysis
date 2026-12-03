@@ -1,49 +1,43 @@
 overviewUI <- function() {
     tagList(
         h2("Overview"),
-        
-        fluidRow(
-            box(
-                width = 3,
-                div(
-                    style = "text-align: center;",
-                    h3(icon("users"), " ",
-                       textOutput("total_patients", inline = TRUE)),
-                    p("Participants")
-                )
-            ),
-            
-            box(
-                width = 3,
-                div(
-                    style = "text-align: center;",
-                    h3(icon("medkit"), " ",
-                       textOutput("total_treatment", inline = TRUE)),
-                    p("Digoxin")
-                )
-            ),
-            
-            box(
-                width = 3,
-                div(
-                    style = "text-align: center;",
-                    h3(icon("flask"), " ",
-                       textOutput("total_placebo", inline = TRUE)),
-                    p("Placebo")
-                )
-            ),
-            
-            box(
-                width = 3,
-                div(
-                    style = "text-align: center;",
-                    h3(icon("heartbeat"), " ",
-                       textOutput("mortality_rate", inline = TRUE)),
-                    p("Mortality")
-                )
-            )
-        ),
-        
+        p("Explore the DIG Trial population and overall clinical outcomes"),
+
+# KPI cards
+
+fluidRow(
+    box(
+        width = 3,
+        h3(icon("users"), " ",
+           textOutput("total_patients", inline = TRUE),
+           align = "center"),
+        p("Participants", align = "center")
+    ),
+    
+    box(
+        width = 3,
+        h3(icon("medkit"), " ",
+           textOutput("total_treatment", inline = TRUE),
+           align = "center"),
+        p("Digoxin", align = "center")
+    ),
+    
+    box(
+        width = 3,
+        h3(icon("flask"), " ",
+           textOutput("total_placebo", inline = TRUE),
+           align = "center"),
+        p("Placebo", align = "center")
+    ),
+    
+    box(
+        width = 3,
+        h3(icon("heartbeat"), " ",
+           textOutput("mortality_rate", inline = TRUE),
+           align = "center"),
+        p("Mortality", align = "center")
+    )
+),
         # Filter dropdowns
         fluidRow(
             box(
@@ -54,11 +48,13 @@ overviewUI <- function() {
                     column(
                         width = 3,
                         sliderInput(
-                            "age_range", # Input id to use in server
-                            "Age Range (years)", # Label (Shown in UI)
+                            "age_range",
+                            "Age Range (years)",
                             min = 18,
                             max = 100,
                             value = c(18, 100),
+                            step = 1,
+                            ticks = FALSE,
                             width = "100%"
                         )
                     ),
@@ -100,12 +96,19 @@ overviewUI <- function() {
             )
         ),
         
-        ## Outcomes by treatment 
+        # Overall clinical outcomes and insights
         fluidRow(
             box(
-                title = "Outcomes by Treatment",
+                title = "Overall Clinical Outcomes",
                 width = 8,
-                plotlyOutput("outcome_plot", height = "350px")
+                plotlyOutput("overview_outcome_plot", height = "350px")
+            ),
+            
+            box(
+                title = "Key Clinical Insights",
+                width = 4,
+                background = "light-blue",
+                textOutput("overview_insight")
             )
         )
     )
@@ -144,7 +147,7 @@ overviewServer <- function(input,output,session, data) {
         df
     })
    
-    # Cards
+    # Four KPI cards
     output$total_patients <- renderText({
         format(nrow(filtered_dig()), big.mark = ",")
     })
@@ -174,7 +177,7 @@ overviewServer <- function(input,output,session, data) {
         )
     })
     
-    ## Reset filters button control
+    # Reset filters button 
     observeEvent(input$reset_filters, {
         updateSliderInput(
             session, "age_range",
@@ -192,53 +195,69 @@ overviewServer <- function(input,output,session, data) {
         )
     })
     
-    # Outcome by treatment plot
-    output$outcome_plot <- renderPlotly({
+    # Overall clinical outcomes plot
+    output$overview_outcome_plot <- renderPlotly({
         
         df <- filtered_dig()
         
-        # Mortality
-        mortality <- df %>%
-            group_by(TRTMT) %>%
-            summarise(
-                Count = sum(DEATH == "Death", na.rm = TRUE),
-                .groups = "drop"
-            ) %>%
-            mutate(Outcome = "Mortality")
-        
-        # Hospitalization
-        hospitalization <- df %>%
-            group_by(TRTMT) %>%
-            summarise(
-                Count = sum(HOSP == "Yes", na.rm = TRUE),
-                .groups = "drop"
-            ) %>%
-            mutate(Outcome = "Hospitalization")
-        
-        # Worsening heart failure
-        worsening_hf <- df %>%
-            group_by(TRTMT) %>%
-            summarise(
-                Count = sum(WHF == "Yes", na.rm = TRUE),
-                .groups = "drop"
-            ) %>%
-            mutate(Outcome = "Worsening HF")
-        
-        plot_data <- rbind(
-            mortality,
-            hospitalization,
-            worsening_hf
+        plot_data <- data.frame(
+            Outcome = c(
+                "Mortality",
+                "Hospitalization",
+                "HF Hospitalization"
+            ),
+            Count = c(
+                sum(df$DEATH == "Death", na.rm = TRUE),
+                sum(df$HOSP == "Yes", na.rm = TRUE),
+                sum(df$WHF == "Yes", na.rm = TRUE)
+            )
         )
         
-        p <- ggplot(plot_data,
-               aes(x = Outcome, y = Count, fill = TRTMT)) +
-            geom_col(position = "dodge") +
+        # Select colour based on treatment filter
+        bar_colour <- if (input$treatment == "All") {
+            "grey50"
+        } else {
+            trt_colours[input$treatment]
+        }
+        
+        p <- ggplot(plot_data, aes(x = Outcome, y = Count)) +
+            geom_col(fill = bar_colour, width = 0.6) +
             labs(
                 x = NULL,
-                y = "Number of patients",
-                fill = "Treatment"
+                y = "Number of patients"
             ) +
-            theme_minimal()
+            theme_dig()
+        
         ggplotly(p)
+        
     })
-}
+    
+    # Key clinical insights
+    output$overview_insight <- renderText({
+        
+        df <- filtered_dig()
+        
+        if (nrow(df) == 0) {
+            return("No patients match the selected filters.")
+        }
+        
+        mortality <- round(
+            mean(df$DEATH == "Death", na.rm = TRUE) * 100, 1
+        )
+        
+        hospitalization <- round(
+            mean(df$HOSP == "Yes", na.rm = TRUE) * 100, 1
+        )
+        
+        worsening_hf <- round(
+            mean(df$WHF == "Yes", na.rm = TRUE) * 100, 1
+        )
+        
+        paste0(
+            "Among selected patients, ",
+            mortality, "% died, ",
+            hospitalization, "% experienced hospitalization, and ",
+            worsening_hf, "% were hospitalized for worsening heart failure."
+        )
+    })
+    }

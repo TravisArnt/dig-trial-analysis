@@ -14,13 +14,13 @@ source("R/data_preparation.R")
 raw_dig <- read.csv("data/DIG.csv")
 cleaned_dig <- prepare_dig_data(raw_dig)
 
-# 3. Load modules
+# 3.Load styles
+source("R/style.R")
+
+# 4. Load modules
 source("R/about.R")
 source("R/overview.R")
-source("R/outcomes.R")
-# Later:
-
-# source("R/patients.R")
+source("R/patients_profile.R")
 source("R/outcomes.R")
 source("R/survival.R")
 

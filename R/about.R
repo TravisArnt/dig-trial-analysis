@@ -2,7 +2,7 @@ aboutUI <- function(){
     tagList(
         
         h2("About & Data"),
-
+        p("Learn about the DIG Trial, explore the dataset and download the prepared data."),
         # 1. Trial information
         fluidRow(
         box(
@@ -13,19 +13,17 @@ aboutUI <- function(){
             p("This dashboard explores a prepared dataset containing 6,800 patients."))),
         
         # Dataset and download button
-        fluidRow(
-            box(
-                title = tagList(icon("file-csv"),"Dataset"),
-                width = 12,
-                reactableOutput("table"),
-                div(
-                    style = "margin-top: 20px;",
-                downloadButton(
-                    outputId = "downloadData", 
-                    label = 'Download CSV file here')
+        box(
+            title = tagList(icon("file-csv"), "Dataset"),
+            width = 12,
+            reactableOutput("table"),
+            br(),
+            downloadButton(
+                outputId = "downloadData",
+                label = "Download CSV"
+            )
         )
-    )
-        ))
+)
 }
 
 

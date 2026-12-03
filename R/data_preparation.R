@@ -49,10 +49,10 @@ prepare_dig_data <- function(dig) {
             DIABP = as.numeric(DIABP),
             SYSBP = as.numeric(SYSBP),
             
-            # Replace extreme potassium value with NA
+            # Replace invalid potassium values with NA
             KLEVEL = as.numeric(KLEVEL),
-            KLEVEL = ifelse(ID == "940", NA_real_, KLEVEL),
-            
+            KLEVEL = ifelse(ID == "940" | KLEVEL == 0,
+                            NA_real_, KLEVEL),       
             HYPERTEN = factor(
                 HYPERTEN,
                 levels = c(0, 1),

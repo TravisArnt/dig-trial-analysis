@@ -19,7 +19,7 @@ ui <- dashboardPage(skin='black',
     dashboardBody(
         tabItems(
             tabItem(tabName = "overview", overviewUI()),
-            tabItem(tabName = "patients", h2("Patient Profile")),
+            tabItem(tabName = "patients", patientsUI()),
             tabItem(tabName = "outcomes", outcomesUI()),
             tabItem(tabName = "survival", survivalUI()),
             tabItem(tabName="about",aboutUI())
@@ -27,3 +27,6 @@ ui <- dashboardPage(skin='black',
     )
 )
 
+# Keep the sidebar and header fixed
+# Reference: https://adminlte.io/themes/AdminLTE/documentation/
+ui <- htmltools::tagAppendAttributes(ui, class = "fixed")

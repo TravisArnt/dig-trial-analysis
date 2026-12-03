@@ -1,7 +1,8 @@
-
 outcomesUI <- function() {
     tagList(
         h2("Treatment Outcomes"),
+
+        p("Compare clinical outcomes between Digoxin and Placebo across different patient subgroups"),
         # Filter dropdowns
         fluidRow(
             box(
@@ -178,7 +179,5 @@ outcomesServer <- function(input,output,session, data) {
     )
         reactable(table_df)
         })
-    
-    
     
 }
